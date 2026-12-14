@@ -1,0 +1,21 @@
+type Query {
+    "UUID로 저장된 신청을 조회한다."
+    application(id: ID!): Application
+}
+
+type Mutation {
+    "신청자 이름과 이메일로 스터디 신청을 접수한다."
+    submitApplication(input: SubmitApplicationInput!): Application!
+}
+
+input SubmitApplicationInput {
+    applicantName: String!
+    email: String!
+}
+
+type Application {
+    id: ID!
+    applicantName: String!
+    email: String!
+    submittedAt: String!
+}

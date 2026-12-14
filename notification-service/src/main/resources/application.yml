@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        # 처리 실패 시 무한 재전달 대신 몇 번 재시도한 뒤 DLQ로 보낸다.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+
+study:
+  messaging:
+    exchange: study.application.events
+    queue: notification.study-application-submitted
