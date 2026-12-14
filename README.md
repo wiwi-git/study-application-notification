@@ -3,7 +3,7 @@
 스터디 신청을 저장하는 **application-service**와 접수 안내 메일을 보내는 **notification-service**가
 RabbitMQ 이벤트(`study.application.submitted.v1`)만으로 협력하는 예제입니다.
 
-- Kotlin 2.2 · Spring Boot 3.5 · Gradle Kotlin DSL 멀티 모듈
+- Java 21 · Spring Boot 3.5 · Gradle(Kotlin DSL 빌드 스크립트) 멀티 모듈
 - 신청 서비스: GraphQL(Spring for GraphQL) · H2(JPA) · RabbitMQ 발행
 - 알림 서비스: RabbitMQ 구독 · 메일 발송 시뮬레이션(로그)
 
@@ -70,7 +70,7 @@ curl -s localhost:8080/graphql -H 'Content-Type: application/json' \
 유스케이스(서비스)는 포트 인터페이스에만 의존하고, GraphQL·JPA·RabbitMQ는 어댑터로 분리했습니다.
 
 ```
-application-service/src/main/kotlin/com/example/study/application
+application-service/src/main/java/com/example/study/application
 ├── domain/                     StudyApplication, ApplicationSubmittedEvent
 ├── port/inbound/               SubmitApplicationUseCase, GetApplicationQuery
 ├── port/outbound/              SaveApplicationPort, LoadApplicationPort,
@@ -81,7 +81,7 @@ application-service/src/main/kotlin/com/example/study/application
     ├── outbound/persistence/   ApplicationPersistenceAdapter (JPA + H2)
     └── outbound/messaging/     AfterCommitApplicationEventPublisher, RabbitApplicationEventSender
 
-notification-service/src/main/kotlin/com/example/study/notification
+notification-service/src/main/java/com/example/study/notification
 ├── domain/                     Mail, MailSendResult, NotificationResult
 ├── port/inbound/               SendApplicationReceivedMailUseCase
 ├── port/outbound/              MailSenderPort
@@ -200,5 +200,6 @@ notification-service/src/main/kotlin/com/example/study/notification
 | 커밋 후 브로커 다운 | 발행 실패, `PENDING` 유지 → 브로커 복구 후 Relay가 발행 |
 | 브로커 수신 후, ack 받기 전 서비스 종료 | 재시작 후 같은 `event_id`로 재발행 → 알림 서비스가 중복으로 판단해 건너뜀 |
 | 알림 처리 중 예외 | 리스너 재시도(3회) 후 DLQ로 이동, 원인 수정 후 재처리 |
+| 지원하지 않는 이벤트 버전 | 재시도 없이 곧바로 DLQ로 이동 |
 
 > 구현 범위: 커밋 후 발행, 이벤트 계약, DLQ와 리스너 재시도까지 코드로 구현했고, Outbox 테이블·Relay·Publisher Confirms 기반 완료 기록과 멱등 소비자는 위 설계 문서로 제출합니다.
