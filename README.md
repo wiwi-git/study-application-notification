@@ -1,5 +1,9 @@
 # 스터디 신청 접수와 비동기 알림
 
+> **Kotlin 버전 안내**: 과제는 Kotlin 기반으로 제출해 통과했고, 이후 `main`을 Java 21로 변환했습니다.
+> 제출·통과 당시의 Kotlin 코드는 [`kotlin-submission`](https://github.com/wiwi-git/study-application-notification/tree/kotlin-submission) 태그에 있습니다.
+> (`git checkout kotlin-submission`)
+
 스터디 신청을 저장하는 **application-service**와 접수 안내 메일을 보내는 **notification-service**가
 RabbitMQ 이벤트(`study.application.submitted.v1`)만으로 협력하는 예제입니다.
 
